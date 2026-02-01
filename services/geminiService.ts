@@ -2,9 +2,19 @@
 import { GoogleGenAI } from "@google/genai";
 import { Transaction, UserRole } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const getAI = () => {
+  const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return null;
+  }
+  return new GoogleGenAI({ apiKey });
+};
 
 export const getFinancialInsights = async (transactions: Transaction[], userRole: UserRole) => {
+  const ai = getAI();
+  if (!ai) {
+    return "AI Insights are currently unavailable because no Gemini API Key is configured. Please set the GEMINI_API_KEY environment variable.";
+  }
   const summaryData = transactions.slice(0, 50).map(t => ({
     date: t.date,
     amount: t.amount,
