@@ -3,11 +3,21 @@ import { GoogleGenAI } from "@google/genai";
 import { Transaction, UserRole } from "../types";
 
 const getAI = () => {
-  const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  const apiKey = (process.env.API_KEY && process.env.API_KEY !== '""')
+    ? process.env.API_KEY
+    : (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== '""')
+      ? process.env.GEMINI_API_KEY
+      : null;
+
+  if (!apiKey || apiKey === 'undefined') {
     return null;
   }
-  return new GoogleGenAI({ apiKey });
+  try {
+    return new GoogleGenAI({ apiKey });
+  } catch (e) {
+    console.error("Failed to initialize GoogleGenAI:", e);
+    return null;
+  }
 };
 
 export const getFinancialInsights = async (transactions: Transaction[], userRole: UserRole) => {
